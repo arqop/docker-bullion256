@@ -1,10 +1,9 @@
 # Bullion256 mainnet. Use a unique RPC password and private Docker access.
 server=1
-rpcuser=bullion256rpc
-rpcpassword=REPLACE_WITH_A_LONG_RANDOM_SECRET
-rpcbind=0.0.0.0
-rpcallowip=10.240.13.0/24
-rpcallowip=fd42:7e91:4c2a::/80
+rpcbind=127.0.0.1
+rpcbind=10.240.14.2
+rpcallowip=127.0.0.1
+rpcallowip=10.240.14.0/24
 rpcport=8332
 port=8368
 listen=1

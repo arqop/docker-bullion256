@@ -1,6 +1,12 @@
+secrets:
+  bullion256_rpc_user:
+    environment: BULLION256_RPC_USER
+  bullion256_rpc_password:
+    environment: BULLION256_RPC_PASSWORD
+
 services:
   bullion256:
-    image: ghcr.io/arqop/bullion256:v25.0.0
+    image: ghcr.io/arqop/bullion256:v25.0.0-arqop1
     platform: linux/amd64
     restart: unless-stopped
     stop_grace_period: 2m
@@ -18,8 +24,13 @@ services:
         target: /home/bullion256/.bullion256
         bind:
           create_host_path: false
+    secrets:
+      - bullion256_rpc_user
+      - bullion256_rpc_password
     networks:
-      - bullion256_net
+      bullion256_net: {}
+      bullion256_rpc_backend:
+        ipv4_address: 10.240.14.2
     healthcheck:
       test: ["CMD", "bitcoin-cli", "-datadir=/home/bullion256/.bullion256", "-conf=/home/bullion256/.bullion256/bitcoin.conf", "-rpcconnect=127.0.0.1", "getblockcount"]
       interval: 30s
@@ -45,12 +56,18 @@ services:
       BTCEXP_BITCOIND_RPC_TIMEOUT: "10000"
       BTCEXP_BASIC_AUTH_PASSWORD: "${BTCEXP_BASIC_AUTH_PASSWORD:-}"
     networks:
-      - bullion256_net
+      bullion256_rpc_backend:
+        ipv4_address: 10.240.14.3
     depends_on:
       bullion256:
         condition: service_healthy
 
 networks:
+  bullion256_rpc_backend:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: "10.240.14.0/24"
   bullion256_net:
     driver: bridge
     enable_ipv6: true

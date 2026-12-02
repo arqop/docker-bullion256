@@ -31,7 +31,7 @@ ARG BULLION256_COMMIT=c39f1fed7422192b6eed7f72a0310e0734477d6e
 ARG BULLION256_ARCHIVE_SHA256=b12ec42e6bb3f43795bb5514953ae6ab10d10677b47793f675fc22cd8eb93216
 ARG BDB_URL=https://download.oracle.com/berkeley-db/db-6.2.32.NC.tar.gz
 ARG BDB_SHA256=d86cf1283c519d42dd112b4501ecb2db11ae765b37a1bdad8f8cb06b0ffc69b8
-ARG MAKE_JOBS=1
+ARG MAKE_JOBS
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV BDB_CFLAGS=-I/opt/bdb-6.2/include
@@ -76,7 +76,7 @@ RUN curl -fsSL "${BDB_URL}" -o db-6.2.32.NC.tar.gz \
  && tar -xzf db-6.2.32.NC.tar.gz \
  && cd db-6.2.32.NC/build_unix \
  && ../dist/configure --prefix=/opt/bdb-6.2 --enable-cxx --disable-shared --enable-static \
- && make -j"${MAKE_JOBS}" \
+ && make -j"${MAKE_JOBS:-$(nproc)}" \
  && make install
 
 RUN test -n "${BULLION256_COMMIT}" \
@@ -102,7 +102,7 @@ RUN touch src/qt/Makefile src/qt/test/Makefile src/test/Makefile \
      --with-incompatible-bdb \
      --without-miniupnpc \
      --without-natpmp \
- && make -C src -j"${MAKE_JOBS}" bullion256d bitcoin-cli bitcoin-tx \
+ && make -C src -j"${MAKE_JOBS:-$(nproc)}" bullion256d bitcoin-cli bitcoin-tx \
  && strip --strip-unneeded \
      ./src/bullion256d \
      ./src/bitcoin-cli \
@@ -169,9 +169,10 @@ RUN ldd /usr/local/bin/bullion256d /usr/local/bin/bitcoin-cli > /tmp/ldd \
  && ! grep -F 'not found' /tmp/ldd \
  && /usr/local/bin/bullion256d -version | grep -F 'Bullion256 version v25.0.0' \
  && rm /tmp/ldd
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 USER 10001:10001
 VOLUME ["/home/bullion256/.bullion256"]
 EXPOSE 8368/tcp
 HEALTHCHECK --interval=30s --timeout=10s --start-period=2m --retries=6 CMD bitcoin-cli -datadir=/home/bullion256/.bullion256 -conf=/home/bullion256/.bullion256/bitcoin.conf -rpcconnect=127.0.0.1 getblockcount >/dev/null || exit 1
-ENTRYPOINT ["bullion256d"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["-datadir=/home/bullion256/.bullion256", "-conf=/home/bullion256/.bullion256/bitcoin.conf", "-daemon=0", "-printtoconsole"]
