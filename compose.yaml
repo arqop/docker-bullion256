@@ -1,0 +1,60 @@
+services:
+  bullion256:
+    image: ghcr.io/arqop/bullion256:v25.0.0
+    platform: linux/amd64
+    restart: unless-stopped
+    stop_grace_period: 2m
+    user: "10001:10001"
+    command:
+      - -datadir=/home/bullion256/.bullion256
+      - -conf=/home/bullion256/.bullion256/bitcoin.conf
+      - -daemon=0
+      - -printtoconsole
+    ports:
+      - "8368:8368/tcp"
+    volumes:
+      - type: bind
+        source: ./bullion256-data
+        target: /home/bullion256/.bullion256
+        bind:
+          create_host_path: false
+    networks:
+      - bullion256_net
+    healthcheck:
+      test: ["CMD", "bitcoin-cli", "-datadir=/home/bullion256/.bullion256", "-conf=/home/bullion256/.bullion256/bitcoin.conf", "-rpcconnect=127.0.0.1", "getblockcount"]
+      interval: 30s
+      timeout: 10s
+      retries: 6
+      start_period: 2m
+    logging:
+      driver: local
+
+  bullion256-rpc-explorer:
+    image: tyzbit/btc-rpc-explorer
+    restart: unless-stopped
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=256"
+      BTCEXP_HOST: "0.0.0.0"
+      BTCEXP_PORT: "3002"
+      BTCEXP_SLOW_DEVICE_MODE: "false"
+      BTCEXP_PRIVACY_MODE: "${BTCEXP_PRIVACY_MODE:-false}"
+      BTCEXP_BITCOIND_HOST: "bullion256"
+      BTCEXP_BITCOIND_PORT: "${BULLION256_RPC_PORT:-8332}"
+      BTCEXP_BITCOIND_USER: "${BULLION256_RPC_USER:?Set BULLION256_RPC_USER in the project .env}"
+      BTCEXP_BITCOIND_PASS: "${BULLION256_RPC_PASSWORD:?Set BULLION256_RPC_PASSWORD in the project .env}"
+      BTCEXP_BITCOIND_RPC_TIMEOUT: "10000"
+      BTCEXP_BASIC_AUTH_PASSWORD: "${BTCEXP_BASIC_AUTH_PASSWORD:-}"
+    networks:
+      - bullion256_net
+    depends_on:
+      bullion256:
+        condition: service_healthy
+
+networks:
+  bullion256_net:
+    driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: "10.240.13.0/24"
+        - subnet: "fd42:7e91:4c2a::/80"
