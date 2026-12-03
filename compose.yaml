@@ -6,7 +6,7 @@ secrets:
 
 services:
   bullion256:
-    image: ghcr.io/arqop/bullion256:v25.0.0-arqop1
+    image: ghcr.io/arqop/bullion256:v25.0.0-arqop2
     platform: linux/amd64
     restart: unless-stopped
     stop_grace_period: 2m
