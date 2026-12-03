@@ -1,5 +1,7 @@
 # Bullion256 container
 
+[![Image build](https://github.com/arqop/docker-bullion256/actions/workflows/publish.yml/badge.svg)](https://github.com/arqop/docker-bullion256/actions/workflows/publish.yml)
+
 Builds Bullion256 from upstream tag `v1.0.1-linux-wallet` at commit `c39f1fed7422192b6eed7f72a0310e0734477d6e` and publishes `ghcr.io/arqop/bullion256:v25.0.0-arqop1`. The Linux amd64 image runs as UID/GID 10001 with `/home/bullion256` as its home directory. It contains `bullion256d`, `bitcoin-cli`, and `bitcoin-tx`; a small entrypoint applies per-node RPC credentials from Compose secrets before launching the daemon. The codeload source archive and Berkeley DB 6.2.32.NC are SHA-256 verified. The builder uses pinned Debian Trixie packages from a dated snapshot and a digest-pinned base image.
 
 ## Configure and run
