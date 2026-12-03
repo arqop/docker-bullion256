@@ -65,6 +65,7 @@ services:
 networks:
   bullion256_rpc_backend:
     driver: bridge
+    enable_ipv6: true
     ipam:
       config:
         - subnet: "10.240.14.0/24"
